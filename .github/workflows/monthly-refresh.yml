@@ -92,5 +92,7 @@ jobs:
             echo "::warning::shinyapps.io secrets are not set, so the app was not redeployed. See README.md."
             exit 0
           fi
-          Rscript -e 'install.packages("rsconnect")'
+          # rsconnect is already installed from renv.lock. Don't install or
+          # update packages here: rsconnect refuses to deploy when the library
+          # and renv.lock disagree.
           Rscript scripts/deploy.R

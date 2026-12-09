@@ -175,9 +175,15 @@ if (max(new_clean$Date) < last_complete_end - 2)
 
 new_export <- export_eq_data(new_clean)
 old_export <- export_eq_data(clean_eq_data(old_std))
-changed <- !identical(
-  select(new_export, -Source), select(old_export, -Source)
-)
+# Compare the CSV text that would be written, leaving out Source (it holds the
+# retrieval date, which changes on every run). Comparing the data frames with
+# identical() is not enough: clean_eq_data() attaches a "cleaning_log"
+# attribute that differs between runs even when every value is the same, which
+# made each scheduled run commit and redeploy unchanged data.
+as_csv_text <- function(df) {
+  capture.output(write.csv(as.data.frame(select(df, -Source)), row.names = FALSE, na = ""))
+}
+changed <- !identical(as_csv_text(new_export), as_csv_text(old_export))
 say(sprintf("New data: %s events, %s to %s.",
             format(nrow(new_clean), big.mark = ","), min(new_clean$Date), max(new_clean$Date)))
 
